@@ -1,0 +1,4 @@
+openai-agents[litellm]>=0.28
+openai>=1.100
+anthropic>=0.80
+python-dotenv>=1.0

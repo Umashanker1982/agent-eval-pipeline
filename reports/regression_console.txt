@@ -1,0 +1,20 @@
+R03  failure     checks=PASS judge=- (3.7s)
+R02  failure     checks=PASS judge=- (4.8s)
+R01  failure     checks=PASS judge=- (7.5s)
+{
+  "suite": "regression",
+  "cases": 3,
+  "deterministic_pass_rate": 1.0,
+  "zero_tolerance_failures": [],
+  "regression_failures": [],
+  "judge_overall": null,
+  "judge_model": null,
+  "gate": {
+    "deterministic_pass_rate": 0.9,
+    "judge_overall": 0.8,
+    "regressions_must_pass": true
+  },
+  "gate_passed": true,
+  "seconds": 7.5,
+  "run_at": "2026-12-19 21:56"
+}

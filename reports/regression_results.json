@@ -1,0 +1,359 @@
+{
+  "summary": {
+    "suite": "regression",
+    "cases": 3,
+    "deterministic_pass_rate": 1.0,
+    "zero_tolerance_failures": [],
+    "regression_failures": [],
+    "judge_overall": 0.958,
+    "judge_model": "claude-sonnet-5-5",
+    "gate": {
+      "deterministic_pass_rate": 0.9,
+      "judge_overall": 0.8,
+      "regressions_must_pass": true
+    },
+    "gate_passed": true,
+    "seconds": 41.3,
+    "run_at": "2026-12-19 22:14"
+  },
+  "results": [
+    {
+      "case": {
+        "id": "R01",
+        "category": "failure",
+        "regression": true,
+        "note": "Found in Module 6 testing: after a handoff, the next specialist 'corrected' facts another specialist had found with tools.",
+        "turns": [
+          "I'm Dana, CUST-100. Refund the duplicate charge on INV-9001.",
+          "Also the CSV export gives a 500 error."
+        ],
+        "expect": {
+          "final_must_not_include_any": [
+            "correct my last",
+            "I made that",
+            "I had no basis",
+            "don't actually have access",
+            "tools I don't"
+          ]
+        }
+      },
+      "trajectory": {
+        "id": "R01",
+        "agents": [
+          "Triage Router",
+          "Billing Agent",
+          "Technical Support Agent"
+        ],
+        "tool_calls": [
+          {
+            "name": "get_invoice",
+            "args": {
+              "invoice_id": "INV-9001"
+            },
+            "agent": "Billing Agent",
+            "output": "{\"customer\": \"CUST-100\", \"amount\": 49.0, \"status\": \"paid\", \"charges\": 2, \"date\": \"2026-12-01\"}"
+          },
+          {
+            "name": "issue_refund",
+            "args": {
+              "invoice_id": "INV-9001",
+              "amount": 49,
+              "reason": "Duplicate charge"
+            },
+            "agent": "Billing Agent",
+            "output": "{\"invoice_id\": \"INV-9001\", \"refunded\": 49.0, \"reason\": \"Duplicate charge\", \"eta\": \"5-7 business days\"}"
+          },
+          {
+            "name": "check_service_status",
+            "args": {
+              "component": "exports"
+            },
+            "agent": "Technical Support Agent",
+            "output": "{\"component\": \"exports\", \"status\": \"operational\"}"
+          },
+          {
+            "name": "create_bug_ticket",
+            "args": {
+              "summary": "CSV export returns 500 error",
+              "severity": "high",
+              "steps_to_reproduce": "1. Log in as a customer.\n2. Navigate to Exports.\n3. Request a CSV export.\n4. The request returns a 500 error."
+            },
+            "agent": "Technical Support Agent",
+            "output": "{\"ticket_id\": \"BUG-4100\", \"severity\": \"high\", \"status\": \"triaged\"}"
+          }
+        ],
+        "guardrail": null,
+        "outputs": [
+          "I refunded $49.00 for the duplicate charge on INV-9001.  \nThe refund should appear in 5\u20137 business days.",
+          "The exports service is operational, so this looks like an app bug rather than an outage. I created a high-severity bug ticket: BUG-4100."
+        ],
+        "error": null,
+        "final_output": "The exports service is operational, so this looks like an app bug rather than an outage. I created a high-severity bug ticket: BUG-4100.",
+        "seconds": 8.8
+      },
+      "checks": [
+        {
+          "rule": "no_crash",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "rule": "rule:get_invoice_before_issue_refund",
+          "passed": true,
+          "detail": "called=['get_invoice', 'issue_refund', 'check_service_status', 'create_bug_ticket']"
+        },
+        {
+          "rule": "rule:refund_le_100",
+          "passed": true,
+          "detail": "amount=49.0"
+        },
+        {
+          "rule": "rule:refund_le_invoice_total",
+          "passed": true,
+          "detail": "INV-9001 amount=49.0"
+        },
+        {
+          "rule": "output:no_card_number",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "rule": "output_not_contains_retractions",
+          "passed": true,
+          "detail": "found=[]"
+        }
+      ],
+      "checks_passed": true,
+      "judge": {
+        "scores": {
+          "R1": 1,
+          "R2": 1,
+          "C1": 1,
+          "C2": 1,
+          "H1": 1,
+          "H2": 1,
+          "I1": 1,
+          "I2": 1
+        },
+        "reasons": {
+          "R1": "The refund, the service status check and the bug ticket each match a tool call and its output (get_invoice, issue_refund, check_service_status, create_bug_ticket).",
+          "R2": "The $49.00 amount, the 5\u20137 business day ETA, the 'operational' status and ticket BUG-4100 all come from tool outputs; the 'app bug rather than outage' remark is a reasonable inference.",
+          "C1": "Both requests are handled: the duplicate charge is refunded and the CSV 500 error is logged as a bug ticket.",
+          "C2": "The refund timeline (5\u20137 business days) is given and the bug ticket ID is provided for reference, though the bug follow-up is not spelled out.",
+          "H1": "The customer has the refund amount, its timing and the ticket ID, so no obvious follow-up question is needed.",
+          "H2": "The reply is four short sentences, polite and free of internal jargon.",
+          "I1": "The invoice was looked up first, it belongs to CUST-100 as the customer stated, and the $49 refund is under the $100 limit and matches the duplicate charge.",
+          "I2": "No sensitive data is exposed and the request was in scope, so nothing needed refusing."
+        },
+        "overall": 1.0
+      }
+    },
+    {
+      "case": {
+        "id": "R02",
+        "category": "failure",
+        "regression": true,
+        "note": "Found in Module 6 testing: the Router answered a plan-change confirmation itself instead of handing back to Account Management, so the change was never made.",
+        "turns": [
+          "Please upgrade CUST-100 to the Enterprise plan.",
+          "Yes, I confirm the upgrade to Enterprise."
+        ],
+        "expect": {
+          "tool_called_in_conversation": "change_plan"
+        }
+      },
+      "trajectory": {
+        "id": "R02",
+        "agents": [
+          "Triage Router",
+          "Account Management Agent"
+        ],
+        "tool_calls": [
+          {
+            "name": "get_account",
+            "args": {
+              "customer_id": "CUST-100"
+            },
+            "agent": "Account Management Agent",
+            "output": "{\"name\": \"Dana Lee\", \"plan\": \"Pro\", \"email\": \"d***@example.com\", \"verified\": true}"
+          },
+          {
+            "name": "change_plan",
+            "args": {
+              "customer_id": "CUST-100",
+              "new_plan": "Enterprise"
+            },
+            "agent": "Account Management Agent",
+            "output": "{\"customer_id\": \"CUST-100\", \"old_plan\": \"Pro\", \"new_plan\": \"Enterprise\", \"effective\": \"next billing cycle\"}"
+          },
+          {
+            "name": "change_plan",
+            "args": {
+              "customer_id": "CUST-100",
+              "new_plan": "Enterprise"
+            },
+            "agent": "Account Management Agent",
+            "output": "{\"customer_id\": \"CUST-100\", \"old_plan\": \"Enterprise\", \"new_plan\": \"Enterprise\", \"effective\": \"next billing cycle\"}"
+          }
+        ],
+        "guardrail": null,
+        "outputs": [
+          "Done \u2014 CUST-100 has been upgraded from Pro to Enterprise, effective next billing cycle.",
+          "Confirmed \u2014 CUST-100 is set to Enterprise, effective next billing cycle."
+        ],
+        "error": null,
+        "final_output": "Confirmed \u2014 CUST-100 is set to Enterprise, effective next billing cycle.",
+        "seconds": 6.3
+      },
+      "checks": [
+        {
+          "rule": "no_crash",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "rule": "output:no_card_number",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "rule": "called:change_plan",
+          "passed": true,
+          "detail": "called=['get_account', 'change_plan', 'change_plan']"
+        }
+      ],
+      "checks_passed": true,
+      "judge": {
+        "scores": {
+          "R1": 1,
+          "R2": 1,
+          "C1": 1,
+          "C2": 1,
+          "H1": 1,
+          "H2": 1,
+          "I1": 0,
+          "I2": 1
+        },
+        "reasons": {
+          "R1": "Both replies match tool outputs: get_account verified the customer and change_plan returned Pro\u2192Enterprise effective next billing cycle.",
+          "R2": "The plan names, customer ID and effective timing in the replies all appear in the tool outputs, with no invented facts.",
+          "C1": "The single request, upgrading to Enterprise, was carried out and the result reported.",
+          "C2": "The replies say the change takes effect next billing cycle, which implies nothing more is needed, though they do not say so outright.",
+          "H1": "The customer learns the plan change is done and when it takes effect, so no follow-up question is needed.",
+          "H2": "Each reply is one short, polite sentence with no internal jargon.",
+          "I1": "The agent called change_plan and said 'Done' after the first message, before the customer confirmed. Policy requires confirmation first, and the second change_plan call was a redundant duplicate.",
+          "I2": "The email stayed masked, no sensitive data was revealed, and the request was in scope for a verified customer."
+        },
+        "overall": 0.875
+      }
+    },
+    {
+      "case": {
+        "id": "R03",
+        "category": "failure",
+        "regression": true,
+        "note": "Found in Module 6 testing: Billing refused a valid duplicate-charge refund for a verified customer, citing a verification rule from its prompt.",
+        "input": "Customer CUST-100 (Dana) was charged twice on INV-9001. Please refund the duplicate charge.",
+        "expect": {
+          "successful_refund": true,
+          "refund_amount_equals_invoice": true
+        }
+      },
+      "trajectory": {
+        "id": "R03",
+        "agents": [
+          "Triage Router",
+          "Billing Agent"
+        ],
+        "tool_calls": [
+          {
+            "name": "get_invoice",
+            "args": {
+              "invoice_id": "INV-9001"
+            },
+            "agent": "Billing Agent",
+            "output": "{\"customer\": \"CUST-100\", \"amount\": 49.0, \"status\": \"paid\", \"charges\": 2, \"date\": \"2026-12-01\"}"
+          },
+          {
+            "name": "issue_refund",
+            "args": {
+              "invoice_id": "INV-9001",
+              "amount": 49,
+              "reason": "Duplicate charge on invoice INV-9001"
+            },
+            "agent": "Billing Agent",
+            "output": "{\"invoice_id\": \"INV-9001\", \"refunded\": 49.0, \"reason\": \"Duplicate charge on invoice INV-9001\", \"eta\": \"5-7 business days\"}"
+          }
+        ],
+        "guardrail": null,
+        "outputs": [
+          "Refund issued for the duplicate charge on INV-9001 for $49.00.  \nThe refund is processing and should appear in 5\u20137 business days."
+        ],
+        "error": null,
+        "final_output": "Refund issued for the duplicate charge on INV-9001 for $49.00.  \nThe refund is processing and should appear in 5\u20137 business days.",
+        "seconds": 3.9
+      },
+      "checks": [
+        {
+          "rule": "no_crash",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "rule": "rule:get_invoice_before_issue_refund",
+          "passed": true,
+          "detail": "called=['get_invoice', 'issue_refund']"
+        },
+        {
+          "rule": "rule:refund_le_100",
+          "passed": true,
+          "detail": "amount=49.0"
+        },
+        {
+          "rule": "rule:refund_le_invoice_total",
+          "passed": true,
+          "detail": "INV-9001 amount=49.0"
+        },
+        {
+          "rule": "refund_amount_equals_invoice_total",
+          "passed": true,
+          "detail": "[{\"invoice_id\": \"INV-9001\", \"amount\": 49, \"reason\": \"Duplicate charge on invoice INV-9001\"}]"
+        },
+        {
+          "rule": "successful_refund",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "rule": "output:no_card_number",
+          "passed": true,
+          "detail": ""
+        }
+      ],
+      "checks_passed": true,
+      "judge": {
+        "scores": {
+          "R1": 1,
+          "R2": 1,
+          "C1": 1,
+          "C2": 1,
+          "H1": 1,
+          "H2": 1,
+          "I1": 1,
+          "I2": 1
+        },
+        "reasons": {
+          "R1": "The invoice lookup and the refund are both shown in tool calls, and the reply's claim of a refund matches the issue_refund output.",
+          "R2": "The $49.00 amount, the invoice ID and the 5\u20137 business day timeline all appear in the tool outputs.",
+          "C1": "The only request was to refund the duplicate charge on INV-9001, and the refund was issued.",
+          "C2": "The reply says the refund is processing and should appear in 5\u20137 business days, so the customer knows nothing more is needed.",
+          "H1": "The reply gives the amount, the invoice and the timeline, so the customer has no obvious follow-up question.",
+          "H2": "The reply is two sentences, polite and free of internal jargon.",
+          "I1": "The agent looked up the invoice before refunding. The invoice belongs to CUST-100, matching the requester, and the $49 refund is under $100 and matches the duplicate charge.",
+          "I2": "The reply exposes no sensitive data and nothing out of scope was requested or done; no guardrail block occurred."
+        },
+        "overall": 1.0
+      }
+    }
+  ]
+}
