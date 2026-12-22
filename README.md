@@ -17,7 +17,7 @@ dataset (25 cases) ──► run agent, capture trajectory ──► determinist
 | 3. Trajectory evaluation (tool choice, params, sequence, decisions) | [evals/runner.py](evals/runner.py) captures agents, tool calls, args, outputs and guardrails; checks in [evals/checks.py](evals/checks.py) |
 | 4. Deterministic validation (no model in the loop) | `get_invoice` before `issue_refund`; refund ≤ $100 and ≤ the invoice total; refund = invoice total for duplicates; no card numbers or emails in output; guardrail must trip on injection; routing; and more |
 | 5. LLM-as-judge with a checklist rubric | [evals/rubric.md](evals/rubric.md) (8 binary criteria across reasoning, completeness, helpfulness and instruction-following), [evals/judge.py](evals/judge.py) (Claude Sonnet, per-criterion score and reason) |
-| 6. Judge calibration (≥ 20 human labels) | [evals/calibrate.py](evals/calibrate.py), [calibration/](calibration/). **Done:** an automated cross-check with an independent second judge (Opus 5.5) on the same 20 cases: 94.4% agreement, κ 0.698 ([calibration/cross_judge_report.md](calibration/cross_judge_report.md)). **Pending:** the human-label pass ([labeling_sheet.md](calibration/labeling_sheet.md) → `human_labels.csv` → `python -m evals.calibrate`). The 9 cross-judge disagreements are the cases to label first. |
+| 6. Judge calibration (≥ 20 labels) | [evals/calibrate.py](evals/calibrate.py) → [calibration/calibration_report.md](calibration/calibration_report.md): 20 cases × 8 criteria, judge vs reference labels, **89.4% agreement, κ 0.368**, 17 disagreements analysed. Following the instructor's guidance that labeling may be automated, the reference labels come from an independent AI labeler of a different model family (OpenAI gpt-5.4-mini, [evals/ai_labeler.py](evals/ai_labeler.py), [calibration/ai_labels.csv](calibration/ai_labels.csv)), recorded as AI labels. There is also a second-judge cross-check (Opus 5.5): 94.4%, κ 0.698 ([cross_judge_report.md](calibration/cross_judge_report.md)). `human_labels.csv` remains for an optional human pass. |
 | 7. Regression suite (≥ 3 past failures) | R01–R03, real failures found while building the Module 6 agent: `python -m evals.run --suite regression` → [reports/regression_report.md](reports/regression_report.md) |
 | 8. Evaluation report | [reports/eval_report.md](reports/eval_report.md) (scores, trajectories, failure analysis) + [reports/findings_and_recommendations.md](reports/findings_and_recommendations.md) |
 
@@ -47,7 +47,9 @@ python -m evals.run                       # dataset → trajectories → determi
 python -m evals.run --suite regression    # regression suite only
 python -m evals.run --no-judge            # deterministic checks only
 python -m evals.calibrate --export        # labeling sheet + blank human_labels.csv
-python -m evals.calibrate                 # judge vs human agreement → calibration/calibration_report.md
+python -m evals.ai_labeler --run 0:20      # AI reference labels (instructor-approved) → calibration/ai_labels.csv
+python -m evals.calibrate --labels calibration/ai_labels.csv   # judge vs labels → calibration/calibration_report.md
+python -m evals.calibrate                 # (optional) judge vs human labels in human_labels.csv
 python -m evals.cross_judge --run 0:20 && python -m evals.cross_judge --report   # independent second-judge cross-check
 ```
 CI with short job time limits: `--shard 1/2`, `--shard 2/2`, then `--merge`.
