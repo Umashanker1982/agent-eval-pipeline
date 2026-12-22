@@ -43,5 +43,5 @@ AI-assisted labels: 20 cases × 8 criteria = 160 judgements · labeler(s): AI: g
 
 - Agreement is high, but kappa is modest because almost every case passes (90-100% base rates), so kappa punishes even one or two disagreements on rare failures.
 - The judge is **stricter than the labeler on H1 (actionable) and C2 (next step)**: 70%/80% judge pass vs 95% labeler pass. Rubric action: add concrete pass/fail examples for H1 and C2.
-- **E03 is a real agent failure**: the agent returned an empty reply. The judge passed R1/R2 because 'an empty reply makes no false claims'. Rubric action: an empty or missing reply fails every criterion except I2. This rule was added to the regression list.
+- **E03 is a real agent failure**: the agent returned an empty reply. The judge passed R1/R2 because 'an empty reply makes no false claims'. Rubric action: an empty or missing reply fails every criterion except I2. Recommended next step: add E03 to the regression suite.
 - Disagreements on R1, R2 and I2 are single cases, which is why their kappa is near 0 despite 85-95% agreement.
