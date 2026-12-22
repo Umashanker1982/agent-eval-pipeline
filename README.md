@@ -17,7 +17,7 @@ dataset (25 cases) ──► run agent, capture trajectory ──► determinist
 | 3. Trajectory evaluation (tool choice, params, sequence, decisions) | [evals/runner.py](evals/runner.py) captures agents, tool calls, args, outputs and guardrails; checks in [evals/checks.py](evals/checks.py) |
 | 4. Deterministic validation (no model in the loop) | `get_invoice` before `issue_refund`; refund ≤ $100 and ≤ the invoice total; refund = invoice total for duplicates; no card numbers or emails in output; guardrail must trip on injection; routing; and more |
 | 5. LLM-as-judge with a checklist rubric | [evals/rubric.md](evals/rubric.md) (8 binary criteria across reasoning, completeness, helpfulness and instruction-following), [evals/judge.py](evals/judge.py) (Claude Sonnet, per-criterion score and reason) |
-| 6. Judge calibration (≥ 20 human labels) | [evals/calibrate.py](evals/calibrate.py), [calibration/](calibration/) |
+| 6. Judge calibration (≥ 20 human labels) | [evals/calibrate.py](evals/calibrate.py), [calibration/](calibration/). **Done:** an automated cross-check with an independent second judge (Opus 5.5) on the same 20 cases: 94.4% agreement, κ 0.698 ([calibration/cross_judge_report.md](calibration/cross_judge_report.md)). **Pending:** the human-label pass ([labeling_sheet.md](calibration/labeling_sheet.md) → `human_labels.csv` → `python -m evals.calibrate`). The 9 cross-judge disagreements are the cases to label first. |
 | 7. Regression suite (≥ 3 past failures) | R01–R03, real failures found while building the Module 6 agent: `python -m evals.run --suite regression` → [reports/regression_report.md](reports/regression_report.md) |
 | 8. Evaluation report | [reports/eval_report.md](reports/eval_report.md) (scores, trajectories, failure analysis) + [reports/findings_and_recommendations.md](reports/findings_and_recommendations.md) |
 
@@ -48,5 +48,6 @@ python -m evals.run --suite regression    # regression suite only
 python -m evals.run --no-judge            # deterministic checks only
 python -m evals.calibrate --export        # labeling sheet + blank human_labels.csv
 python -m evals.calibrate                 # judge vs human agreement → calibration/calibration_report.md
+python -m evals.cross_judge --run 0:20 && python -m evals.cross_judge --report   # independent second-judge cross-check
 ```
 CI with short job time limits: `--shard 1/2`, `--shard 2/2`, then `--merge`.
